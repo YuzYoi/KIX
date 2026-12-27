@@ -12,7 +12,9 @@ KIX is an offline first-person walkthrough of Kansai International Airport for A
 
 ## 运行
 
-需要 Apple 芯片和 macOS 26 或更高版本。下载发布页中的 arm64 压缩包，解压后打开 KIX.app。应用采用本地临时签名，未经过 Apple 公证，macOS 可能拦截直接打开。也可以按下文从源码本机构建。无需账号或网络。
+需要 Apple 芯片和 macOS 26 或更高版本。从[发布页](https://github.com/YuzYoi/KIX/releases/latest)下载 `KIX-0.1.0-macOS-arm64.zip`，解压后打开 KIX.app。游戏离线运行，无需账号。应用采用本地临时签名，未经过 Apple 公证，macOS 可能拦截直接打开。也可以按下文从源码本机构建。
+
+如需核对下载是否完整，将同一发布页的 `SHA256SUMS.txt` 和压缩包放在同一目录，在该目录运行 `shasum -a 256 -c SHA256SUMS.txt`。
 
 ## 先走一遍
 
@@ -47,7 +49,7 @@ KIX is an offline first-person walkthrough of Kansai International Airport for A
 
 ## 从源码构建 · Build from source
 
-使用 macOS、Apple 芯片、Xcode 或其命令行工具、Blender 5.3.1、CMake 3.25+ 和原生 arm64 Python 3.9–3.12。机器需要可用的 Metal 设备和图形登录会话。图标编译使用 Xcode 的 `actool`。场景文字使用 macOS 自带的中日韩文及西文字体。已验证的 Python 依赖列在 [requirements.txt](requirements.txt)。
+使用 macOS、Apple 芯片、Xcode 或其命令行工具、Blender 5.3.1、CMake 3.25+ 和原生 arm64 Python 3.9–3.12。机器需要可用的 Metal 设备和图形登录会话。要包含自定义图标，请安装带 `actool` 的完整 Xcode。只装命令行工具时将使用系统默认图标。场景文字使用 macOS 自带的中日韩文及西文字体。已验证的 Python 依赖列在 [requirements.txt](requirements.txt)。
 
 ```sh
 git clone https://github.com/YuzYoi/KIX.git
@@ -69,6 +71,7 @@ open build/KIX.app
 - [Blender 入口](Tools/Blender/build.py)按米建模，4F 为零标高，+X 指向南翼，+Y 从车站指向 A 跑道，+Z 向上。1F、2F、3F 公共回廊和出境审查分别取 −18.6、−11.7、−5.0、−4.8 m。导出 `Assets/GLB/KIX.glb` 用 Y 向上，渲染坐标为 (x, z, −y)。[14.4 m 开间和 82.8 m 中跨](Tools/Blender/terminal.py)来自原建资料，桥位、柜距和不少标高依照片拟合。
 - [资源处理](Tools/Cook/cook.py)生成网格、场景数据和 16 页图集。[离线烘焙](Tools/Bake/)处理天光、间接光、遮蔽与阴影。[资源包](Source/Renderer/Pack.hpp)将 43 项资源按 256 KiB 分页压缩。基础几何、光照和低分辨率预览常驻。[图集管理](Source/Renderer/Atlas.hpp)根据视野、邻近区域和目标地点异步预取高清贴图，离区后回收。[渲染器](Source/Renderer/Renderer.mm)按批次检查近远两套索引范围，能用 16 位局部索引表示时共享原有顶点。先剔除视野外、过远和被遮挡的实例，再对长桁架等密集静态表面按连续三角形分段筛选。相邻可见段合并提交，多实例玻璃保留透明绘制顺序。画面稳定且没有可见运动时复用最终画面，输入、曝光或高清图集变化会恢复绘制。
 - [AppKit](Source/App/) 负责玻璃界面和输入，[World](Source/World/World.mm) 按 120 Hz 更新行走、扶梯、电梯和列车，键盘向前步行 2.1 m/s，按住 Shift 逐渐加至 3.6 m/s。[塔台](Tools/Blender/control.py)观景层离地 79 m，A、B 跑道分别长 3,500 和 4,000 m。[交通](Source/World/Traffic.hpp)每 612 秒循环，三架起飞、三架降落。远山依据日本国土地理院 [DEM10B 标高瓦片](https://maps.gsi.go.jp/development/demtile.html)重绘，缩短了远景距离，见[公共数据使用条款](https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html)。
+
 ## 测试
 
 ```sh
@@ -82,6 +85,7 @@ python3 -B Tests/Streaming.py build/KIX.app
 
 测试包括关窗退出、键鼠输入、导览、柜位与登机口查找、跨楼层移动、资源包完整性和碰撞。当前场景的双向走测覆盖 779 条路径、103 个传送点和 224 个值机柜位。通过测试仅代表这些场景内的测例成立。
 
+- 使用完整 Xcode 构建后，在项目根目录运行 `swift Tests/Icon.swift build/KIX.app`，可核对 Finder 实际返回的图标、缩放和边距。脚本按当前源码目录中的图稿检查。
 - [帧间隔测试](Tests/Pacing.py)为单独的长时间回放，在接电、保持桌面可见的条件下执行 `python3 -B Tests/Pacing.py build/KIX.app`。约需一小时，包含预热和三次完整导览。使用 3024 × 1964 输出、2268 × 1473 内部分辨率及 4× MSAA。测试检查已显示帧的时间戳，离屏截图不能证明实际帧率。
 - 额外的几何和画面检查见 [Tests](Tests/)。照片对齐测试需要自行取得对应原始资料。轮廓对比另需 `rsvg-convert`，离屏影片导出另需 FFmpeg。执行 `KIX_REEL_STATION=1 sh Tools/Preview/render.sh build/KIX.app build/KIX-JR-T1.mp4` 可导出导览的前 69 秒。
 

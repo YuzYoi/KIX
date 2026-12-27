@@ -125,8 +125,38 @@ func checkMark(_ rgba: [UInt8], _ n: Int, _ tile: Bounds, _ label: String) {
     }
 }
 
+// Compare the public illustration inside the system mask. Ignore the
+// bevel and outer shadow, which differ across macOS appearances.
+func checkBay(_ rgba: [UInt8], _ n: Int, _ tile: Bounds, _ label: String, _ art: NSImage) {
+    let w = tile.width
+    guard w == tile.height, w >= 30 else { fail("\(label) expected a square icon") }
+    let expected = pixels(art,w,1)
+    // Compare block averages so small clouds and runway lines survive
+    // resampling at a different backing scale without requiring pixel alignment.
+    let count = 24, step = w/30, inset = (w-count*step)/2
+    var delta = [Int](repeating: 0, count: count*count*3)
+    for y in inset..<(inset+count*step) {
+        for x in inset..<(inset+count*step) {
+            let i = ((y+tile.top)*n + x+tile.left)*4, j = (y*w+x)*4
+            let b = ((y-inset)/step*count + (x-inset)/step)*3
+            for channel in 0..<3 {
+                delta[b+channel] += Int(rgba[i+channel]) - Int(expected[j+channel])
+            }
+        }
+    }
+    let mean = Double(delta.map(abs).reduce(0,+)) / Double(delta.count*step*step)
+    print(String(format: "  Osaka Bay mean RGB error %.2f/255", mean))
+    guard mean <= 8 else { fail("\(label) expected the Osaka Bay illustration") }
+}
+
 guard CommandLine.arguments.count == 2 else { fail("usage: swift Tests/Icon.swift path/to/KIX.app") }
 let url = URL(fileURLWithPath: CommandLine.arguments[1]).standardizedFileURL
+let art = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    .appendingPathComponent("Assets/Source/AppIcon.icon/Assets")
+let hasMark = FileManager.default.fileExists(atPath: art.appendingPathComponent("KIX.svg").path)
+guard let bay = NSImage(contentsOf: art.appendingPathComponent("OsakaBay.png")) else {
+    fail("missing source illustration")
+}
 guard let bundle = Bundle(url: url), bundle.infoDictionary?["CFBundleIconName"] as? String == "AppIcon",
       bundle.infoDictionary?["CFBundleIconFile"] as? String == "AppIcon",
       bundle.url(forResource: "AppIcon", withExtension: "icns") != nil,
@@ -165,7 +195,10 @@ aqua.performAsCurrentDrawingAppearance {
             guard delta == 0, maxAlpha <= 1 else {
                 fail("\(label) expected body LTRB \(expected.body.insets(n)), clear \(expected.visible.insets(n))")
             }
-            if n >= 256 { checkMark(rgba,n,actual.body,label) }
+            if n >= 256 {
+                if hasMark { checkMark(rgba,n,actual.body,label) }
+                else { checkBay(rgba,n,actual.body,label,bay) }
+            }
         }
     }
 }
