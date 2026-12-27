@@ -2,8 +2,6 @@
 
 一款为 Apple 芯片 Mac 制作的离线第一人称漫游游戏。从关西机场站走过露天连桥，穿过 T1 的中庭和安检区，到登机口看飞机起降。也可以去 T2，或从塔台俯瞰两条跑道。
 
-**[下载 macOS 试玩版](https://github.com/YuzYoi/KIX/releases/latest)　·　[从源码构建](#build)　·　[资料目录](References/catalog.json)　·　[MIT](LICENSE)**
-
 ![T1 四楼国际出发大厅，游戏内 Metal 渲染截图](Docs/hall.png)
 
 KIX is an offline first-person walkthrough of Kansai International Airport for Apple silicon Macs. It uses C++20, Objective-C++, AppKit and Metal. Blender scripts generate the airport geometry. Press **G** for the guided walk or **M** for the floor map. This is the final source release. Forks are welcome. No further maintenance is planned.
@@ -14,15 +12,13 @@ KIX is an offline first-person walkthrough of Kansai International Airport for A
 
 需要 Apple 芯片和 macOS 26 或更高版本。从[发布页](https://github.com/YuzYoi/KIX/releases/latest)下载 `KIX-0.1.0-macOS-arm64.zip`，解压后打开 KIX.app。游戏离线运行，无需账号。应用采用本地临时签名，未经过 Apple 公证，macOS 可能拦截直接打开。也可以按下文从源码本机构建。
 
-如需核对下载是否完整，将同一发布页的 `SHA256SUMS.txt` 和压缩包放在同一目录，在该目录运行 `shasum -a 256 -c SHA256SUMS.txt`。
-
-## 先走一遍
+## 游玩方式
 
 试玩版打开后直接进入第一人称。低头看地面时没有虚拟身体，地图用方向箭头标出当前位置。
 
 按 **G**，从关西机场站检票口外经过 2F 露天连桥和 Canyon 中庭，乘扶梯上 4F 国际出发大厅。导览继续经过安检、出境审查、国际商业区及北翼列车站，最后返回车站。移动即可接管。按 **4** 直接到出发大厅，按 **8** 到 20 号登机口。
 
-| 想做的事 | 操作 |
+| 行为 | 操作 |
 |---|---|
 | 走动与环视 | WASD 行走，按住 Shift 加速。拖动、双指滑动或方向键环视，指针始终可以移出窗口。⌘, 调整灵敏度。双指环视的方向只在游戏内调整，不改系统滚动设置。 |
 | 退出 | Esc 收起面板。点左上角红钮、⌘W 或 ⌘Q 退出。 |
