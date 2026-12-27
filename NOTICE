@@ -1,0 +1,45 @@
+KIX — an unofficial, offline airport walkthrough
+
+The MIT license in LICENSE covers the project's original software and
+documentation. It does not grant rights to third-party artwork, trademarks,
+logos, maps, flight data or likenesses. Names and visual identities are used
+to identify simulated locations, aircraft and services. No airport operator,
+airline, rail operator or retailer endorses this project.
+
+Scene and reference material
+
+* Kansai International Airport and Kansai Airports
+  https://www.kansai-airport.or.jp/
+  https://www.kansai-airports.co.jp/
+  Historical flight snapshots and links are in Assets/Source/Flights.json.
+  Flight tracking references include Plane Finder. Times, gate use and
+  operating states in the simulation are illustrative, never live.
+* Geospatial Information Authority of Japan (GSI)
+  出典：国土地理院「全国最新写真」「最適化ベクトルタイル」
+  「標高タイル DEM10B」を加工して作成。建物外形、海岸線、遠景の山稜を
+  模式化・再構成し、遠景の距離を短縮しました。
+  https://maps.gsi.go.jp/development/ichiran.html
+  https://maps.gsi.go.jp/development/vt.html
+  https://maps.gsi.go.jp/development/demtile.html
+  https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html
+* Architectural, engineering and photographic reference records, authors,
+  dates and links are listed in References/catalog.json. The local archive
+  of research photos, PDFs, drawings and contact sheets is not included.
+* Airport, rail, airline, alliance, retail and product identities appearing
+  in the scene and screenshots belong to their respective holders. This
+  includes Assets/Source/CarrierMarks and Assets/Source/KIXDutyFree.svg.
+  Artwork sources and transformations are documented in Tools/Cook,
+  especially carrier_marks.py, counter_screens.py, marks_*.py and the
+  individual sign modules. Do not treat these graphics as MIT clip art.
+* The experimental character tooling is outside the first-person release.
+  Private artwork and character reference sheets are not distributed.
+
+Development dependencies
+
+Apple frameworks, SDKs and system fonts, Blender, CMake, Python, NumPy,
+Pillow and PyMuPDF are supplied separately under their respective terms.
+Optional comparison and preview tools may also use FFmpeg, librsvg or
+SciPy. No font files or Python interpreter are bundled in the app.
+
+The model is an interpretation of public references. Do not use it to
+plan a trip, locate an emergency exit or determine current flight status.

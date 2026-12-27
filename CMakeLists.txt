@@ -1,0 +1,225 @@
+cmake_minimum_required(VERSION 3.25)
+set(CMAKE_OSX_DEPLOYMENT_TARGET "26.0")
+project(KIX VERSION 0.1.0 LANGUAGES CXX OBJCXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_OBJCXX_STANDARD 20)
+add_executable(kix-pack Tools/Pack/main.mm)
+target_include_directories(kix-pack PRIVATE Source)
+target_compile_options(kix-pack PRIVATE -fobjc-arc -Wall -Wextra)
+target_link_libraries(kix-pack PRIVATE "-framework Foundation" compression)
+set(PACK_NAMES KIX.mesh Edges.bin AO.bin GI.bin Moment.bin Ground.bin Sun.bin
+    Canopy.bin Materials.bin PanelUV.bin Panels.bin Apron.bin)
+list(APPEND PACK_NAMES Signs0.bin)
+foreach(bank RANGE 1 15)
+    list(APPEND PACK_NAMES "Signs${bank}.small.bin" "Signs${bank}.bin")
+endforeach()
+set(COOKED "${CMAKE_CURRENT_SOURCE_DIR}/Assets/Cooked")
+set(PACK "${CMAKE_CURRENT_BINARY_DIR}/KIX.pack")
+set(PACK_INPUTS ${PACK_NAMES})
+list(TRANSFORM PACK_INPUTS PREPEND "${COOKED}/")
+add_custom_command(OUTPUT "${PACK}"
+    COMMAND kix-pack "${COOKED}" "${PACK}"
+    COMMAND kix-pack --verify "${PACK}" "${COOKED}"
+    DEPENDS kix-pack ${PACK_INPUTS}
+    VERBATIM)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+set(RELIEF "${CMAKE_CURRENT_BINARY_DIR}/MapTiles")
+set(RELIEF_ARGS "" CACHE STRING "Optional local map bake arguments")
+file(GLOB RELIEF_SOURCES CONFIGURE_DEPENDS Tools/Relief/*.py Tools/Relief/*.cpp)
+add_custom_command(OUTPUT "${RELIEF}/index.json" "${RELIEF}/Hall.jpg"
+    COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/Tools/Relief/render.py"
+            "${COOKED}" "${RELIEF}" ${RELIEF_ARGS}
+    DEPENDS ${RELIEF_SOURCES} "${COOKED}/KIX.json" "${COOKED}/KIX.mesh" "${COOKED}/Lights.bin"
+    VERBATIM)
+add_custom_target(airport-relief DEPENDS "${RELIEF}/index.json" "${RELIEF}/Hall.jpg")
+option(KIX_FIRST_PERSON_ONLY "Build the walkthrough without character assets or the third-person view" ON)
+set(PLAYER_ART)
+set(PLAYER_TESTS)
+set(VIEW_TESTS)
+if(NOT KIX_FIRST_PERSON_ONLY)
+    set(PLAYER "${CMAKE_CURRENT_BINARY_DIR}/NASA.bin")
+    file(GLOB PLAYER_SOURCES CONFIGURE_DEPENDS Tools/Player/*.py Tools/Player/*.cpp)
+    add_custom_command(OUTPUT "${PLAYER}"
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/Tools/Player/build.py" "${PLAYER}"
+        DEPENDS ${PLAYER_SOURCES} Source/Player/Rig.hpp
+        VERBATIM)
+    list(APPEND PLAYER_ART "${PLAYER}" Shaders/Player.metal)
+    # The private map sprite is optional. RouteMap has a native arrow fallback.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Assets/Source/Character/NASA.webp")
+        list(APPEND PLAYER_ART Assets/Source/Character/NASA.webp)
+    endif()
+    list(APPEND PLAYER_TESTS Facing Player)
+    list(APPEND VIEW_TESTS Follow)
+endif()
+set(ART "${PACK}" ${PLAYER_ART} LICENSE NOTICE Assets/Cooked/Sky.png Assets/Cooked/Finish.png
+    Assets/Cooked/KIX.json Assets/Cooked/Desks.png Shaders/Terminal.metal)
+# Only the archive ships. Clean legacy images from reused app directories.
+list(APPEND PACK_NAMES Signs.png Carriers.png)
+foreach(bank RANGE 0 15)
+    list(APPEND PACK_NAMES "Signs${bank}.png" "Signs${bank}.small.png")
+endforeach()
+# Hand the square layers to Apple's asset compiler. macOS owns the mask,
+# highlights, shadow, icon sizing, appearance and color-space conversions.
+set(ICON_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/Assets/Source/AppIcon.icon")
+set(ICON_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/icons")
+set(KIX_XCODE "$ENV{DEVELOPER_DIR}")
+if(NOT KIX_XCODE OR NOT EXISTS "${KIX_XCODE}/usr/bin/actool")
+    set(KIX_XCODE "/Applications/Xcode.app/Contents/Developer")
+endif()
+if(EXISTS "${KIX_XCODE}/usr/bin/actool")
+    set(ICON_FILES "${ICON_SOURCE}/icon.json" "${ICON_SOURCE}/Assets/OsakaBay.png")
+    if(EXISTS "${ICON_SOURCE}/Assets/KIX.svg")
+        list(APPEND ICON_FILES "${ICON_SOURCE}/Assets/KIX.svg")
+    else()
+        # A public checkout includes the Osaka Bay illustration on its own.
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${ICON_FILES})
+        file(READ "${ICON_SOURCE}/icon.json" ICON_JSON)
+        string(JSON ICON_JSON REMOVE "${ICON_JSON}" groups 0)
+        set(ICON_LAYER "${ICON_OUTPUT}/AppIcon.icon")
+        file(MAKE_DIRECTORY "${ICON_LAYER}/Assets")
+        configure_file("${ICON_SOURCE}/Assets/OsakaBay.png" "${ICON_LAYER}/Assets/OsakaBay.png" COPYONLY)
+        file(WRITE "${ICON_LAYER}/icon.json" "${ICON_JSON}\n")
+        set(ICON_SOURCE "${ICON_LAYER}")
+        list(APPEND ICON_FILES "${ICON_LAYER}/icon.json")
+    endif()
+    add_custom_command(OUTPUT "${ICON_OUTPUT}/Assets.car" "${ICON_OUTPUT}/AppIcon.icns"
+        BYPRODUCTS "${ICON_OUTPUT}/partial.plist"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${ICON_OUTPUT}"
+        COMMAND "${CMAKE_COMMAND}" -E env "DEVELOPER_DIR=${KIX_XCODE}" xcrun actool
+                "${ICON_SOURCE}" --compile "${ICON_OUTPUT}" --platform macosx
+                --minimum-deployment-target ${CMAKE_OSX_DEPLOYMENT_TARGET} --target-device mac
+                --app-icon AppIcon --output-partial-info-plist "${ICON_OUTPUT}/partial.plist"
+                --output-format human-readable-text --notices --warnings --errors
+        DEPENDS ${ICON_FILES}
+        VERBATIM)
+    list(APPEND ART "${ICON_OUTPUT}/Assets.car" "${ICON_OUTPUT}/AppIcon.icns")
+    set(DEFAULT_ICON AppIcon)
+endif()
+set_source_files_properties(${ART} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+add_executable(KIX MACOSX_BUNDLE Source/App/main.mm Source/App/Glass.mm Source/App/RouteMap.mm Source/App/Relief.mm Source/App/Flights.mm Source/Experience.mm
+    Source/Renderer/Renderer.mm Source/World/World.mm Source/World/Walkthrough.mm Source/Audio/Ambience.mm Tests/Headless.mm Tests/WalkTests.mm Tests/Geometry.mm ${ART})
+if(KIX_FIRST_PERSON_ONLY)
+    target_compile_definitions(KIX PRIVATE KIX_FIRST_PERSON_ONLY=1)
+    list(APPEND PACK_NAMES NASA.bin NASA.webp Player.metal)
+else()
+    target_sources(KIX PRIVATE Source/Player/Avatar.mm)
+endif()
+option(KIX_WINDOW_PIXELS "Capture the composited KIX test window" OFF)
+if(KIX_WINDOW_PIXELS)
+    target_sources(KIX PRIVATE Tests/WindowCapture.mm)
+    target_compile_definitions(KIX PRIVATE KIX_WINDOW_PIXELS)
+    target_link_libraries(KIX PRIVATE "-framework ScreenCaptureKit")
+endif()
+add_dependencies(KIX airport-relief)
+set_property(TARGET KIX APPEND PROPERTY LINK_DEPENDS "${RELIEF}/index.json" "${RELIEF}/Hall.jpg")
+add_custom_command(TARGET KIX POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory
+        "${RELIEF}" "$<TARGET_BUNDLE_CONTENT_DIR:KIX>/Resources/MapTiles"
+    VERBATIM)
+target_include_directories(KIX PRIVATE Source)
+target_compile_options(KIX PRIVATE -fobjc-arc -Wall -Wextra)
+target_link_libraries(KIX PRIVATE compression "-framework ImageIO" "-framework AppKit" "-framework AVFAudio" "-framework Metal"
+    "-framework MetalKit" "-framework CoreGraphics" "-framework QuartzCore")
+set_target_properties(KIX PROPERTIES MACOSX_BUNDLE_ICON_FILE "${DEFAULT_ICON}"
+    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Source/App/Info.plist.in"
+    MACOSX_BUNDLE_GUI_IDENTIFIER local.starry.kix MACOSX_BUNDLE_BUNDLE_NAME KIX
+    MACOSX_BUNDLE_BUNDLE_VERSION 7 MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION})
+# A build directory from a pre-pack revision can still contain loose resources.
+list(TRANSFORM PACK_NAMES PREPEND "$<TARGET_BUNDLE_CONTENT_DIR:KIX>/Resources/")
+add_custom_command(TARGET KIX POST_BUILD COMMAND "${CMAKE_COMMAND}" -E rm -f ${PACK_NAMES} VERBATIM)
+enable_testing()
+add_test(NAME navigation COMMAND KIX --test)
+if(KIX_FIRST_PERSON_ONLY)
+    add_test(NAME first-person COMMAND "${Python3_EXECUTABLE}" -B
+        "${CMAKE_CURRENT_SOURCE_DIR}/Tests/FirstPerson.py" "$<TARGET_BUNDLE_DIR:KIX>")
+    set_tests_properties(first-person PROPERTIES TIMEOUT 45 RUN_SERIAL TRUE)
+endif()
+add_test(NAME window-close COMMAND KIX --ui-test --titled-close)
+add_test(NAME window-map-close COMMAND KIX --ui-test --titled-close --plan)
+add_test(NAME window-search-close COMMAND KIX --ui-test --titled-close --search --perform-close)
+set_tests_properties(window-close window-map-close window-search-close PROPERTIES
+    TIMEOUT 15 RUN_SERIAL TRUE PASS_REGULAR_EXPRESSION "Window closed via AppKit, terminating")
+add_executable(responsiveness-tests Tests/Responsiveness.mm)
+if(KIX_FIRST_PERSON_ONLY)
+    target_compile_definitions(responsiveness-tests PRIVATE KIX_FIRST_PERSON_ONLY=1)
+endif()
+target_include_directories(responsiveness-tests PRIVATE Source)
+target_compile_options(responsiveness-tests PRIVATE -fobjc-arc -Wall -Wextra)
+target_link_libraries(responsiveness-tests PRIVATE "-framework AppKit" "-framework Foundation"
+    "-framework CoreGraphics" "-framework QuartzCore" "-framework MetalKit" "-framework Metal")
+add_test(NAME responsiveness COMMAND responsiveness-tests)
+set_tests_properties(responsiveness PROPERTIES TIMEOUT 20 RUN_SERIAL TRUE)
+foreach(suite IN ITEMS Ambience ArrivalRide Bus PassengerLift ${VIEW_TESTS} Reachability Location)
+    string(TOLOWER "${suite}" test)
+    add_executable(${test}-tests "Tests/${suite}.mm" Source/World/World.mm)
+    target_include_directories(${test}-tests PRIVATE Source)
+    target_compile_options(${test}-tests PRIVATE -fobjc-arc -Wall -Wextra)
+    target_link_libraries(${test}-tests PRIVATE "-framework Foundation")
+    if(suite STREQUAL "Follow")
+        add_test(NAME ${test} COMMAND ${test}-tests "${COOKED}")
+    elseif(suite STREQUAL "Reachability")
+        add_test(NAME ${test} COMMAND ${test}-tests "${COOKED}/KIX.json"
+            --routes "${CMAKE_CURRENT_SOURCE_DIR}/Tests/Routes" --ui)
+        add_test(NAME route-cases COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/Tests/ReachabilityCases.py" $<TARGET_FILE:reachability-tests>)
+    else()
+        add_test(NAME ${test} COMMAND ${test}-tests "${COOKED}/KIX.json")
+    endif()
+endforeach()
+target_link_libraries(ambience-tests PRIVATE "-framework AVFAudio")
+foreach(suite IN ITEMS Movement ${PLAYER_TESTS})
+    string(TOLOWER "${suite}" test)
+    add_executable(${test}-tests "Tests/${suite}.cpp")
+    target_include_directories(${test}-tests PRIVATE Source)
+    target_compile_options(${test}-tests PRIVATE -Wall -Wextra)
+    if(suite STREQUAL "Player")
+        add_dependencies(player-tests KIX)
+        add_test(NAME player COMMAND player-tests "${PLAYER}")
+    else()
+        add_test(NAME ${test} COMMAND ${test}-tests)
+    endif()
+endforeach()
+add_executable(control-tests Tests/Controls.mm Source/App/Flights.mm Source/App/Glass.mm)
+target_include_directories(control-tests PRIVATE Source)
+target_compile_options(control-tests PRIVATE -fobjc-arc -Wall -Wextra)
+target_link_libraries(control-tests PRIVATE "-framework AppKit" "-framework QuartzCore")
+add_test(NAME controls COMMAND control-tests "${COOKED}/KIX.json")
+add_executable(pack-tests Tests/Pack.mm)
+target_include_directories(pack-tests PRIVATE Source)
+target_compile_options(pack-tests PRIVATE -fobjc-arc -Wall -Wextra)
+target_link_libraries(pack-tests PRIVATE "-framework Foundation" compression)
+add_test(NAME archive COMMAND pack-tests "${PACK}" "${COOKED}")
+set_source_files_properties(Tests/Spatial.cpp PROPERTIES LANGUAGE OBJCXX)
+add_executable(traffic-tests Tests/Traffic.mm Source/World/World.mm)
+target_include_directories(traffic-tests PRIVATE Source)
+target_compile_options(traffic-tests PRIVATE -fobjc-arc -Wall -Wextra)
+target_link_libraries(traffic-tests PRIVATE "-framework Foundation")
+add_test(NAME traffic COMMAND traffic-tests "${COOKED}")
+
+add_executable(spatial-tests Tests/Spatial.cpp)
+target_include_directories(spatial-tests PRIVATE Source)
+target_compile_options(spatial-tests PRIVATE -fobjc-arc -Wall -Wextra)
+target_link_libraries(spatial-tests PRIVATE "-framework Foundation")
+add_test(NAME spatial COMMAND spatial-tests "${COOKED}/KIX.json")
+add_executable(atlas-tests Tests/Atlas.mm)
+target_include_directories(atlas-tests PRIVATE Source)
+target_compile_options(atlas-tests PRIVATE -fobjc-arc -Wall -Wextra)
+target_link_libraries(atlas-tests PRIVATE "-framework Foundation" "-framework Metal"
+    "-framework MetalKit" "-framework CoreGraphics" "-framework ImageIO" compression)
+add_test(NAME atlas COMMAND atlas-tests)
+if(EXISTS "${COOKED}/Signs0.png")
+    add_test(NAME atlas-scene COMMAND atlas-tests "${COOKED}" "${PACK}")
+endif()
+
+if(NOT KIX_FIRST_PERSON_ONLY)
+    add_executable(avatar-tests Tests/Avatar.mm Source/Player/Avatar.mm)
+    target_include_directories(avatar-tests PRIVATE Source)
+    target_compile_options(avatar-tests PRIVATE -fobjc-arc -Wall -Wextra)
+    target_link_libraries(avatar-tests PRIVATE "-framework Foundation" "-framework Metal" "-framework ImageIO" "-framework CoreGraphics")
+    add_test(NAME avatar COMMAND avatar-tests "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/Player.metal" "${PLAYER}" --cooked "${COOKED}")
+endif()
+add_executable(relief-tests Tests/Relief.mm Source/App/Relief.mm)
+target_include_directories(relief-tests PRIVATE Source)
+target_compile_options(relief-tests PRIVATE -fobjc-arc -Wall -Wextra)
+target_link_libraries(relief-tests PRIVATE "-framework Foundation" "-framework CoreGraphics" "-framework ImageIO")
+add_test(NAME relief COMMAND relief-tests "${CMAKE_CURRENT_BINARY_DIR}" "${RELIEF}")

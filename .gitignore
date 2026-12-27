@@ -1,0 +1,28 @@
+.DS_Store
+build/
+out/
+/KIX.app/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+__pycache__/
+*.blend[0-9]*
+Assets/Cooked/
+Assets/Source/AppIcon.icon/Assets/KIX.svg
+# 本地研究资料及预览不进入游戏资源或源码发布包
+References/**/*.pdf
+References/**/*.jpg
+References/**/*.jpeg
+References/**/*.png
+References/**/*.webp
+References/Previews/
+References/index.html
+# 可由 Tools/Blender/build.py 重建，避免每次提交重复写入二进制场景。
+/Assets/GLB/KIX.glb
+/Assets/Source/KIX.blend
+/.worktrees/
+/.codex/
+/.venv/
+/.env
+/.env.*
+/Assets/Source/Character/

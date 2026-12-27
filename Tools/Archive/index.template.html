@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>KIX · 关西国际机场建筑档案</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#112f3e;--sub:#506879;--line:#d0d9db;--accent:#006b6a;--paper:#f4f6f5;--white:#fff;--dark:#0d2d3d}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #cf762d;outline-offset:3px}
+.wrap{max-width:1630px;margin:auto;padding:0 clamp(18px,4.2vw,80px)}
+header{background:var(--dark);color:#f9f7ee}
+.top,.title,.bar,.ribbon,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.top{border-bottom:1px solid #35515c;height:58px}
+.top span,.code,.n,.hint,.stamp,small{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.015em}
+.top span{letter-spacing:.13em;color:#a9c9cc}
+.top a{color:#c5dfde;font-size:13px}
+.title{padding:38px 0 34px;align-items:flex-end}
+h1{font-size:clamp(27px,3vw,43px);font-weight:560;line-height:1.3;letter-spacing:.01em;margin:0}
+h1 b{font-size:1.7em;line-height:.98;font-weight:750;letter-spacing:-.06em;margin-right:20px;color:#78dcd2}
+p{margin:0}.title p{margin-top:18px;color:#c1d4da;font-size:14px}
+.stamp{color:#a7c2c6;text-align:right}.stamp strong{font:500 22px/1.7 -apple-system,sans-serif;display:block;color:#fff;white-space:nowrap}
+nav{background:white;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:25px;overflow:auto}
+nav button{background:transparent;border:0;border-bottom:3px solid transparent;padding:15px 0 11px;color:var(--sub);white-space:nowrap}
+nav button.on{color:var(--accent);border-color:var(--accent);font-weight:bold}
+.bar{padding:24px 0 12px;gap:10px}
+input,select,.reset{background:white;border:1px solid #c5d1d4;border-radius:6px;padding:10px 13px;height:44px;min-width:0}
+input{flex:1;max-width:780px;margin-right:auto}select{padding-right:28px}
+.reset{color:var(--accent);font-size:14px}
+.ribbon{margin:10px 0 18px;font-size:13px;color:var(--sub)}
+.n{white-space:nowrap;color:var(--accent)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(274px,100%),1fr));gap:20px}
+.panel{background:white;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.preview{display:flex;align-items:center;justify-content:center;aspect-ratio:1.85;overflow:hidden;position:relative;background:#edf1f1;border-bottom:1px solid #e2e9e9}
+.preview img{width:100%;height:100%;object-fit:contain;position:absolute;background:#fff;transition:transform .17s}
+.preview .photo{object-fit:cover}
+.preview:hover img{transform:scale(1.04)}
+.badge{position:absolute;bottom:9px;left:10px;color:white;font-size:11px;padding:3px 7px;background:#132d3cdb;border-radius:3px}
+.desc{padding:15px 16px 10px;flex:1;display:flex;flex-direction:column;gap:7px}
+.code{display:flex;justify-content:space-between;align-items:baseline;color:var(--accent);gap:7px;flex-wrap:wrap}
+.code a{border-bottom:1px solid #91b6b2}
+h3{font-size:17px;line-height:1.46;margin:0;font-weight:600}
+h3 a{color:var(--ink)}.note,.data{color:var(--sub);font-size:13px;line-height:1.6}
+.data{font-size:12px}.note{margin-bottom:4px}
+.actions{font-size:13px;border-top:1px solid #e5eaea;margin:0 16px;padding:10px 0}
+.actions a:first-child{font-weight:600}.hint{font-size:11px;color:var(--sub)}
+#empty{text-align:center;padding:50px;color:var(--sub)}
+footer{margin:36px 0 25px;border-top:1px solid #c9d6da;padding:20px 0;color:var(--sub);font-size:13px;display:flex;justify-content:space-between;gap:20px}
+footer button{background:transparent;border:0;white-space:nowrap}
+.web{border-top:3px solid #c5843b}.web .code{color:#885715}.web .desc{gap:12px}
+@media(max-width:740px){.top span{font-size:10px}.title{display:block;padding:23px 0}.stamp{margin-top:14px;text-align:left}.stamp strong{display:inline;font-size:15px;margin-right:10px}h1 b{display:block;margin-bottom:9px}.bar{display:grid;grid-template-columns:1fr 1fr auto;padding:16px 0 8px}.bar input{grid-column:1/-1;width:100%}select{padding:7px}.ribbon{align-items:start}.title p{font-size:13px}#grid{gap:13px}footer{flex-direction:column}nav .wrap{gap:20px}}
+@media(prefers-reduced-motion:reduce){.preview img{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><span>KANSAI INTERNATIONAL AIRPORT</span><a href="../README.md">项目计划 ↗</a></div>
+<div class="title"><div><h1><b>KIX</b>关西国际机场建筑档案</h1><p>关西机场站　→　2F 连廊　→　Canyon 中庭　→　4F 国际出发大厅</p></div>
+<div class="stamp"><strong id="counts"></strong><span id="date"></span></div></div>
+</div></header>
+<nav><div class="wrap" id="tabs" aria-label="档案分组"></div></nav>
+<main class="wrap">
+<div class="bar">
+<input type="search" id="q" placeholder="搜索中庭、桁架、4F、KAN_DW_079、2026…" aria-label="检索所有资料" autocomplete="off">
+<select id="cat" aria-label="资料类型"><option value="">全部类型</option></select>
+<select id="order" aria-label="排列方式"><option value="priority">重点在前</option><option value="source">档案顺序</option><option value="latest">年份从新到旧</option><option value="size">文件从大到小</option></select>
+<button id="reset" class="reset">重置</button>
+</div>
+<div class="ribbon"><p id="info"></p><span class="n" aria-live="polite" id="counter"></span></div>
+<div id="grid"></div>
+<p id="empty" hidden>当前分组没有匹配的资料。请修改关键词或重置筛选。</p>
+<footer><div>比例为原图标注，电子图须用已知尺寸校准。原图和照片只作项目参考，署名与来源见各条目。<br>分件与合订本包含相同内容，实体模型均为档案照片。 <a href="catalog.json">源文件清单与 SHA-256 ↗</a></div><button onclick="window.scrollTo(0,0)">回到顶部 ↑</button></footer>
+</main>
+<script>
+const db=/*KIX_DATA*/;
+const $=id=>document.getElementById(id);
+const files=db.files;
+const byId=new Map(files.map(f=>[f.id,f]));
+const groups=[
+ ['all','全部资料','','原建图用于校准结构，改造方案用于定位变化，现状优先对照开业实景。'],
+ ['route','首段建模','','从站厅到出发大厅。先看结构论文第 3 页，再对照第 73、76、80 页原图。'],
+ ['01','皮亚诺档案','01_','62 份图纸、35 份照片、23 份实体模型分件。合订本独有的 4 张照片可从下方直接打开。'],
+ ['02','工程与施工','02_','先看结构图和施工剖面，再对照灯光设计、幕墙和设备细节。'],
+ ['03','改造记录','03_','方案与实景分别标注。2026 年 6 月的四张开业照片为第四阶段商业区的实景依据。'],
+ ['04','车站与交通','04_','车站与航站楼的导览图用于确认方位和通行关系，图面距离须另行定标。'],
+ ['05','机场岛','05_','机场总图、桥梁、航拍与人工岛工程。'],
+ ['web','在线与待补','','以下项目需联网。标为下载受限的原件未收录，相关本地资料可用于交叉核对。']
+];
+const seq='piano structure drawing779 drawing782 drawing790 drawing773 paper arup light drawing776 jr nkh_3 station nkh_9 image822 jata ministry pressp_3 jalt_47 obayashi16 nkh_6 phase4_5'.split(' ');
+const priority=f=>seq.indexOf(f.id)<0?999:seq.indexOf(f.id);
+const num=n=>String(n).padStart(3,'0');
+const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link=(href,text,cls='')=>'<a class="'+cls+'" target="_blank" rel="noopener noreferrer" href="'+escape(href)+'">'+text+'</a>';
+const url=f=>f.path+(f.focus>1?'#page='+f.focus:'');
+const bound=(p,txt)=>link(byId.get('piano').path+'#page='+p,txt);
+const bytes=n=>n>1048576?(n/1048576).toFixed(1)+' MiB':Math.round(n/1024)+' KiB';
+const sizeText=f=>f.pages?f.pages+' 页'+(f.focus>1?' · 导至 p.'+f.focus:''):f.pixels.join(' × ');
+let tab='all';
+$('counts').textContent=files.length+' 份原件  /  '+files.filter(f=>f.pages).length+' PDF';
+$('date').textContent=db.created+'　·　'+bytes(files.reduce((s,f)=>s+f.bytes,0));
+const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\s._-]/g,'');
+function search(f){
+ return norm([f.id,f.title,f.source,f.code,f.caption,f.date,f.group,f.sheet,f.author,f.guide,f.path,f.scale,f.folio&&'p'+num(f.folio),f.folio&&'第'+f.folio+'页',f.id=='piano'?db.bound_only.map(x=>x.title+x.code).join(' '):''].join(' '));
+}
+function card(f){
+ let tag=f.folio?bound(f.folio,'合订本 p.'+f.folio):'<span>'+escape(f.group)+'</span>';
+ let credit=(f.source||'')+(f.author?' · '+f.author:'');
+ let date=f.date?escape(f.date)+'　':'';
+ let note=f.guide||'';
+ let name=f.pages?'打开 PDF':'查看原图';
+ const source=f.source_page||f.url;
+ let extra=f.id=='piano'?'<div class="note">合订本独有　'+db.bound_only.map(x=>bound(x.page,'p.'+x.page)).join('　')+'</div>':'';
+ let label=f.code||f.sheet||f.group;
+ let img='<img alt="'+escape(f.title)+'" loading="lazy" class="'+(f.pages?'':(f.pixels[0]/f.pixels[1]>.95&&!/ana_|jalt_|pressp_3|pressp_4|nankai01|rp[b]w01|rp[b]w05/.test(f.id)?'photo':''))+'" src="'+escape(f.preview||f.path)+'"><span class="badge">'+escape(f.group)+'</span>';
+ return '<article class="panel" id="doc-'+f.id+'">'+link(url(f),img,'preview')+
+ '<div class="desc"><div class="code"><span>'+escape(label)+'</span>'+(f.folio?tag:'<small>'+escape(f.scale||sizeText(f))+'</small>')+'</div>'+
+ '<h3>'+link(url(f),escape(f.title))+'</h3><p class="data">'+date+escape(credit)+'</p>'+
+ (f.folio?'<p class="data">'+[f.scale,f.sheet].filter(Boolean).map(escape).join('　')+'</p>':'')+
+ '<p class="note">'+escape(note)+'</p>'+extra+'</div><div class="actions">'+link(url(f),name+' ↗')+
+ '<span class="hint">'+bytes(f.bytes)+'</span>'+link(source,'来源 ↗')+'</div></article>';
+}
+function online(f){
+ let alt=byId.get(f.local);
+ return '<article class="panel web"><div class="desc"><div class="code">'+(f.status==='原站拒绝下载'?'下载受限':escape(f.status))+'</div><h3>'+escape(f.title)+'</h3><p class="note">'+escape(f.guide)+'</p></div><div class="actions">'+link(f.url,'在线查看 ↗')+(alt?link(url(alt),'相关本地资料 ↗'):'')+'</div></article>';
+}
+function render(){
+ const def=groups.find(t=>t[0]===tab);
+ const web=tab==='web';
+ let list=web?db.online.slice():files.filter(f=>(!def[2]||f.path.startsWith(def[2]))&&(tab!=='route'||f.priority));
+ const words=$('q').value.trim().split(/\s+/).map(norm);
+ list=list.filter(f=>words.every(w=>search(f).includes(w))&& (web||!$('cat').value||f.group===$('cat').value));
+ if(!web){
+   if($('order').value=='priority') list.sort((a,b)=>priority(a)-priority(b));
+   if($('order').value=='latest') list.sort((a,b)=>(b.date?.match(/\d{4}.*$/)?.[0]||'').localeCompare(a.date?.match(/\d{4}.*$/)?.[0]||''));
+   if($('order').value=='size') list.sort((a,b)=>b.bytes-a.bytes);
+ }
+ $('info').innerHTML=def[3]+(tab==='01'?' <br>'+db.bound_only.map(f=>bound(f.page,'p.'+f.page+' '+escape(f.title))).join('　'):'');
+ $('counter').textContent=list.length+(web?' 个入口':' 份文件');
+ $('grid').innerHTML=list.map(web?online:card).join('');
+ $('empty').hidden=list.length!==0;
+ $('cat').disabled=$('order').disabled=web;
+ for(let b of $('tabs').children){b.classList.toggle('on',b.dataset.id===tab);b.setAttribute('aria-pressed',String(b.dataset.id===tab))}
+}
+function choose(id){
+ tab=id;$('cat').value='';$('q').value='';render();
+}
+for(const [id,name] of groups){const b=document.createElement('button');b.textContent=name;b.dataset.id=id;b.onclick=()=>{location.hash=id;choose(id)};$('tabs').append(b)}
+for(const k of new Set(files.map(f=>f.group))){$('cat').add(new Option(k,k))}
+$('q').oninput=render;$('cat').onchange=render;$('order').onchange=render;
+$('reset').onclick=()=>{$('order').value='priority';location.hash='all';choose('all')};
+function go(){const id=location.hash.slice(1);if(id!==tab&&groups.some(g=>g[0]===id))choose(id)}
+window.onhashchange=go;go();render();
+</script>
+</body></html>
